@@ -102,8 +102,8 @@ def parse_idx(fd):
         raise IdxDecodeError('Unknown data type '
                              '0x%02x in IDX file' % data_type)
 
-    dimension_sizes = struct.unpack('>' + 'I' * num_dimensions,
-                                    fd.read(4 * num_dimensions))
+    dimension_sizes = struct.unpack('>' + num_dimensions * 'I',
+                                    fd.read(num_dimensions * 4))
 
     data = array.array(data_type, fd.read())
     data.byteswap()  # looks like array.array reads data as little endian
