@@ -96,12 +96,6 @@ def parse_idx(fd):
                              'file must start with two zero bytes. '
                              'Found 0x%02x' % zeros)
 
-    try:
-        data_type = DATA_TYPES[data_type]
-    except KeyError:
-        raise IdxDecodeError('Unknown data type '
-                             '0x%02x in IDX file' % data_type)
-
     dimension_sizes = struct.unpack('>' + 'I' * num_dimensions,
                                     fd.read(4 * num_dimensions))
 
