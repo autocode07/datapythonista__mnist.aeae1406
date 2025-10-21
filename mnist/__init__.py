@@ -52,7 +52,6 @@ def download_file(fname, target_dir=None, force=False):
     target_fname = os.path.join(target_dir, fname)
 
     if force or not os.path.isfile(target_fname):
-        url = urljoin(datasets_url, fname)
         urlretrieve(url, target_fname)
 
     return target_fname
@@ -170,7 +169,8 @@ def test_images():
         dimension indexes each sample, while the other two index rows and
         columns of the image
     """
-    return download_and_parse_mnist_file('t10k-images-idx3-ubyte.gz')
+    """TODO: Implement this function"""
+    pass
 
 
 def train_labels():
