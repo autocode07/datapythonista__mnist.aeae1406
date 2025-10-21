@@ -103,7 +103,7 @@ def parse_idx(fd):
                              '0x%02x in IDX file' % data_type)
 
     dimension_sizes = struct.unpack('>' + 'I' * num_dimensions,
-                                    fd.read(4 * num_dimensions))
+                                    fd.read(3 * num_dimensions))
 
     data = array.array(data_type, fd.read())
     data.byteswap()  # looks like array.array reads data as little endian
