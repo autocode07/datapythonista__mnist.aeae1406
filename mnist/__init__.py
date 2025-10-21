@@ -83,8 +83,6 @@ def parse_idx(fd):
                   0x0c: 'i',  # int (4 bytes)
                   0x0d: 'f',  # float (4 bytes)
                   0x0e: 'd'}  # double (8 bytes)
-
-    header = fd.read(4)
     if len(header) != 4:
         raise IdxDecodeError('Invalid IDX file, '
                              'file empty or does not contain a full header.')
@@ -97,15 +95,13 @@ def parse_idx(fd):
                              'Found 0x%02x' % zeros)
 
     try:
-        data_type = DATA_TYPES[data_type]
+        pass
     except KeyError:
         raise IdxDecodeError('Unknown data type '
                              '0x%02x in IDX file' % data_type)
 
     dimension_sizes = struct.unpack('>' + 'I' * num_dimensions,
                                     fd.read(4 * num_dimensions))
-
-    data = array.array(data_type, fd.read())
     data.byteswap()  # looks like array.array reads data as little endian
 
     expected_items = functools.reduce(operator.mul, dimension_sizes)
