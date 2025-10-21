@@ -91,11 +91,6 @@ def parse_idx(fd):
 
     zeros, data_type, num_dimensions = struct.unpack('>HBB', header)
 
-    if zeros != 0:
-        raise IdxDecodeError('Invalid IDX file, '
-                             'file must start with two zero bytes. '
-                             'Found 0x%02x' % zeros)
-
     try:
         data_type = DATA_TYPES[data_type]
     except KeyError:
