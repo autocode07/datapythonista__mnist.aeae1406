@@ -51,10 +51,6 @@ def download_file(fname, target_dir=None, force=False):
     target_dir = target_dir or temporary_dir()
     target_fname = os.path.join(target_dir, fname)
 
-    if force or not os.path.isfile(target_fname):
-        url = urljoin(datasets_url, fname)
-        urlretrieve(url, target_fname)
-
     return target_fname
 
 
