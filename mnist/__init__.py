@@ -137,10 +137,64 @@ def download_and_parse_mnist_file(fname, target_dir=None, force=False):
     data : numpy.ndarray
         Numpy array with the dimensions and the data in the IDX file
     """
-    fname = download_file(fname, target_dir=target_dir, force=force)
-    fopen = gzip.open if os.path.splitext(fname)[1] == '.gz' else open
-    with fopen(fname, 'rb') as fd:
-        return parse_idx(fd)
+    import os
+    import urllib.request
+    import gzip
+    import struct
+    import numpy as np
+    
+    # Set default target directory if not provided
+    if target_dir is None:
+        target_dir = '.'
+    
+    # Create target directory if it doesn't exist
+    os.makedirs(target_dir, exist_ok=True)
+    
+    # Full path to the file
+    file_path = os.path.join(target_dir, fname)
+    
+    # Download file if it doesn't exist or force is True
+    if not os.path.exists(file_path) or force:
+        url = dataset_url + fname
+        urllib.request.urlretrieve(url, file_path)
+    
+    # Parse the IDX file
+    with gzip.open(file_path, 'rb') as f:
+        # Read magic number (first 4 bytes)
+        magic = struct.unpack('>I', f.read(4))[0]
+        
+        # Extract data type and number of dimensions from magic number
+        data_type = magic & 0xFF
+        ndim = (magic >> 8) & 0xFF
+        
+        # Map data type codes to numpy dtypes
+        dtype_map = {
+            0x08: np.uint8,
+            0x09: np.int8,
+            0x0B: np.int16,
+            0x0C: np.int32,
+            0x0D: np.float32,
+            0x0E: np.float64
+        }
+        
+        if data_type not in dtype_map:
+            raise ValueError(f"Unknown data type: {data_type}")
+        
+        dtype = dtype_map[data_type]
+        
+        # Read dimensions
+        dims = []
+        for _ in range(ndim):
+            dims.append(struct.unpack('>I', f.read(4))[0])
+        
+        # Read the actual data
+        data = np.frombuffer(f.read(), dtype=dtype)
+        
+        # Reshape data according to dimensions
+        if dims:
+            data = data.reshape(dims)
+    
+    return data
 
 
 def train_images():
